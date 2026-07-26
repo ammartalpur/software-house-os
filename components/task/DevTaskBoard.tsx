@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { updateTaskStatus } from "@/app/actions/task.actions";
+import { requestTransfer } from "@/app/actions/transfer.actions";
 import { isSameDay, format } from "date-fns";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
@@ -16,17 +17,23 @@ interface Task {
   createdAt: Date;
   deadline?: Date | null;
   history?: { action: string }[];
+  transferRequestedToId?: string | null;
 }
 
 export default function DevTaskBoard({
   tasks,
   devId,
+  otherDevs,
 }: {
   tasks: Task[];
   devId: string;
+  otherDevs: { id: string; name: string | null }[];
 }) {
   const [taskList, setTaskList] = useState(tasks);
   const [loading, setLoading] = useState(false);
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferTargetId, setTransferTargetId] = useState("");
+  const [transferReason, setTransferReason] = useState("");
 
   // NEW: Calendar State
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
@@ -166,6 +173,21 @@ export default function DevTaskBoard({
                       </span>
                     )}
                   </div>
+                  {task.transferRequestedToId ? (
+                    <div className="mt-3 text-xs font-bold text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
+                      ⏳ Transfer Pending Approval
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setActiveTaskId(task.id);
+                        setTransferModalOpen(true);
+                      }}
+                      className="mt-3 text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1"
+                    >
+                      ⇄ Request Transfer
+                    </button>
+                  )}
                   <span className="font-mono text-gray-400">
                     {task.projectId.split("-")[0]}
                   </span>
@@ -269,12 +291,12 @@ export default function DevTaskBoard({
               </div>
             </div>
 
-          <DayPicker
+            <DayPicker
               mode="single"
               selected={selectedDate}
               onSelect={setSelectedDate}
               showOutsideDays
-              components={{ DayButton: CustomDayButton }} 
+              components={{ DayButton: CustomDayButton }}
             />
           </div>
 
@@ -401,6 +423,74 @@ export default function DevTaskBoard({
                 className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 transition-colors"
               >
                 Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Transfer Request Modal */}
+      {transferModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <h3 className="text-xl font-bold text-gray-900 mb-2">
+              Request Task Transfer
+            </h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Select a developer to hand this task off to. A Team Lead must
+              approve this.
+            </p>
+
+            <select
+              value={transferTargetId}
+              onChange={(e) => setTransferTargetId(e.target.value)}
+              className="w-full border border-gray-300 rounded-md p-2 mb-3 text-black"
+            >
+              <option value="">Select Developer...</option>
+              {otherDevs.map((dev) => (
+                <option key={dev.id} value={dev.id}>
+                  {dev.name}
+                </option>
+              ))}
+            </select>
+
+            <textarea
+              rows={3}
+              value={transferReason}
+              onChange={(e) => setTransferReason(e.target.value)}
+              placeholder="Reason for transfer (e.g., Blocked on UI, better suited for backend dev...)"
+              className="w-full border border-gray-300 rounded-md p-3 text-black mb-4"
+            />
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setTransferModalOpen(false);
+                  setTransferReason("");
+                  setTransferTargetId("");
+                }}
+                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={
+                  !transferReason.trim() || !transferTargetId || loading
+                }
+                onClick={async () => {
+                  setLoading(true);
+                  await requestTransfer(
+                    activeTaskId!,
+                    devId,
+                    transferTargetId,
+                    transferReason,
+                  );
+                  setLoading(false);
+                  setTransferModalOpen(false);
+                }}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              >
+                Submit Request
               </button>
             </div>
           </div>
