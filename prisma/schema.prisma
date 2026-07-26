@@ -52,6 +52,8 @@ model User {
   assignedTasks  Task[]        @relation("AssignedTo")
   createdProjects Project[] @relation("ProjectManager")
   historyRecords TaskHistory[]
+
+  transferRequests Task[] @relation("TransferRequestedTo")
 }
 
 // --- NEW PROJECT MODEL ---
@@ -104,6 +106,9 @@ model Task {
   updatedAt DateTime @updatedAt 
 
   history TaskHistory[]
+
+  transferRequestedToId String?
+  transferRequestedTo   User?  @relation("TransferRequestedTo", fields: [transferRequestedToId], references: [id])
 }
 
 // 4. Task History Table

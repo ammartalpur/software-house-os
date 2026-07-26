@@ -30,6 +30,7 @@ export default async function DeveloperBoardPage() {
       projectId: true,
       createdAt: true, // NEW: Needed for calendar "Given Date"
       deadline: true, // NEW: Needed for calendar "Deadline Date"
+      transferRequestedToId: true,
       history: {
         orderBy: { timestamp: "desc" },
         take: 1,
@@ -39,6 +40,11 @@ export default async function DeveloperBoardPage() {
       },
     },
     orderBy: { updatedAt: "desc" },
+  });
+
+  const otherDevs = await prisma.user.findMany({
+    where: { role: "DEV", id: { not: dbUser.id } },
+    select: { id: true, name: true },
   });
 
   return (
@@ -53,7 +59,7 @@ export default async function DeveloperBoardPage() {
           </p>
         </div>
 
-        <DevTaskBoard tasks={myTasks} devId={dbUser.id} />
+        <DevTaskBoard tasks={myTasks} devId={dbUser.id} otherDevs={otherDevs} />
       </div>
     </div>
   );
