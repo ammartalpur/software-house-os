@@ -14,6 +14,14 @@ enum UserRole {
   TEAM_LEAD
   DEV
   TESTER
+  LEAD_GEN
+}
+
+enum ClientStatus {
+  LEAD
+  NEGOTIATING
+  CLOSED_WON
+  CLOSED_LOST
 }
 
 enum PriorityLevel {
@@ -30,6 +38,7 @@ enum CreatorSource {
 
 
 enum ProjectStatus {
+  PENDING_PM_APPROVAL
   ACTIVE
   COMPLETED
   ON_HOLD
@@ -54,6 +63,7 @@ model User {
   historyRecords TaskHistory[]
 
   transferRequests Task[] @relation("TransferRequestedTo")
+  clients Client[] @relation("LeadGenerator")
 }
 
 // --- NEW PROJECT MODEL ---
@@ -61,13 +71,19 @@ model Project {
   id          String        @id @default(uuid()) @db.Uuid
   name        String
   description String?       @db.Text
-  status      ProjectStatus @default(ACTIVE)
+  status      ProjectStatus @default(PENDING_PM_APPROVAL) // PM must approve to make ACTIVE
 
-  // Ownership
+  // NEW: CRM Financial & Timeline Links
+  clientId    String?       @db.Uuid // Made optional so it doesn't break your existing projects!
+  client      Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  budget      Float?
+  startDate   DateTime?
+  deadline    DateTime?
+
+  // Ownership (Assigned PM)
   createdById String
   createdBy   User          @relation("ProjectManager", fields: [createdById], references: [id], onDelete: Restrict)
 
-  // A project has many tasks
   tasks       Task[]
 
   createdAt   DateTime @default(now())
@@ -123,4 +139,25 @@ model TaskHistory {
 
   action    String
   timestamp DateTime @default(now())
+}
+
+model Client {
+  id             String       @id @default(uuid()) @db.Uuid
+  companyName    String
+  contactPerson  String
+  email          String
+  phone          String?
+  industry       String?
+  contractValue  Float        @default(0)
+  status         ClientStatus @default(LEAD)
+
+  // Ownership
+  leadGenId      String
+  leadGen        User         @relation("LeadGenerator", fields: [leadGenId], references: [id], onDelete: Restrict)
+
+  // A Client can have multiple Projects
+  projects       Project[]
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }

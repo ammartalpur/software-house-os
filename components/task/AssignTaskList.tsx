@@ -26,6 +26,19 @@ interface AssignTaskListProps {
   teamLeadId: string;
 }
 
+// Quiet status colours pulled from the same palette as the role badges elsewhere in the portal.
+const STATUS_STYLES: Record<string, string> = {
+  assigned: "bg-[#FCE9C9] text-[#8A5A00]",
+  "working on": "bg-[#EFE7F5] text-[#5B4A73]",
+  completed: "bg-[#E7ECE3] text-[#4C5C43]",
+};
+
+const PRIORITY_STYLES: Record<string, string> = {
+  LOW: "bg-[#F0EBE0] text-[#8A8073]",
+  NORMAL: "bg-[#E4EEF3] text-[#3D6478]",
+  HIGH: "bg-[#F9E1DD] text-[#A13F2E]",
+};
+
 export default function AssignTaskList({
   tasks,
   devs,
@@ -64,68 +77,69 @@ export default function AssignTaskList({
 
   if (taskList.length === 0) {
     return (
-      <div className="text-gray-500 italic p-4 bg-white rounded-lg border">
+      <div className="text-[#8A8073] italic p-6 bg-white">
         No tasks found for your team.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 max-h-200px overflow-y-auto pr-2">
+    <div className="space-y-4 max-h-[70vh] overflow-y-auto p-4">
       {taskList.map((task) => (
         <div
           key={task.id}
-          className="p-5 bg-white shadow-sm rounded-lg border border-gray-200 flex flex-col gap-3"
+          className="bg-white rounded-lg border border-[#EAE3D6] flex flex-col gap-3 overflow-hidden"
         >
-          {/* Top Row: Title, Priority, Status */}
-          <div className="flex justify-between items-start">
-            <h3 className="font-semibold text-gray-900 text-lg">
-              {task.title}
-            </h3>
-            <div className="flex gap-2">
-              <span className="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded">
-                {task.priority}
-              </span>
-              <span
-                className={`text-xs font-bold px-2 py-1 rounded ${
-                  task.tags.includes("assigned")
-                    ? "bg-amber-100 text-amber-800"
-                    : task.tags.includes("working on")
-                      ? "bg-blue-100 text-blue-800"
-                      : task.tags.includes("completed")
-                        ? "bg-green-100 text-green-800"
-                        : "bg-gray-100 text-gray-800"
-                }`}
-              >
-                {task.tags[0].toUpperCase()}
-              </span>
+          <div className="p-5 pb-0 flex flex-col gap-3">
+            {/* Top Row: Title, Priority, Status */}
+            <div className="flex justify-between items-start gap-3">
+              <h3 className="font-semibold text-[#2B2620] text-lg">
+                {task.title}
+              </h3>
+              <div className="flex gap-2 shrink-0">
+                <span
+                  className={`text-xs font-bold px-2 py-1 rounded ${
+                    PRIORITY_STYLES[task.priority] ||
+                    "bg-[#F0EBE0] text-[#8A8073]"
+                  }`}
+                >
+                  {task.priority}
+                </span>
+                <span
+                  className={`text-xs font-bold px-2 py-1 rounded ${
+                    STATUS_STYLES[task.tags[0]] || "bg-[#F0EBE0] text-[#8A8073]"
+                  }`}
+                >
+                  {task.tags[0].toUpperCase()}
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* Description */}
-          <p className="text-sm text-gray-600">{task.description}</p>
+            {/* Description */}
+            <p className="text-sm text-[#6B6459]">{task.description}</p>
 
-          {/* Metadata Row: Creator and Deadline */}
-          <div className="flex justify-between items-center text-xs text-gray-500 border-t border-gray-100 pt-3">
-            <div>
-              <span className="font-medium text-gray-700">Created by: </span>
-              {task.createdBy.name}{" "}
-              <span className="text-gray-400">({task.createdBy.role})</span>
-            </div>
-            <div>
-              <span className="font-medium text-gray-700">Deadline: </span>
-              {task.deadline
-                ? new Date(task.deadline).toLocaleDateString()
-                : "No deadline"}
+            {/* Metadata Row: Creator and Deadline */}
+            <div className="flex justify-between items-center text-xs text-[#8A8073] border-t border-[#F0EBE0] pt-3 pb-4">
+              <div>
+                <span className="font-medium text-[#6B6459]">Created by: </span>
+                {task.createdBy.name}{" "}
+                <span className="text-[#B0A797]">({task.createdBy.role})</span>
+              </div>
+              <div>
+                <span className="font-medium text-[#6B6459]">Deadline: </span>
+                {task.deadline
+                  ? new Date(task.deadline).toLocaleDateString()
+                  : "No deadline"}
+              </div>
             </div>
           </div>
 
           {/* Bottom Row: Assignment Controls */}
-          <div className="bg-gray-50 -mx-5 -mb-5 p-3 px-5 mt-1 border-t border-gray-200 flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-700">
+          <div className="bg-[#FBF8F1] p-3 px-5 border-t border-[#EAE3D6] flex items-center justify-between">
+            <span className="text-sm font-medium text-[#2B2620]">
               {task.assignedToId
                 ? `Assigned to: ${task.assignedTo?.name}`
-                : "Needs Assignment"}
+                : "Needs assignment"}
             </span>
 
             <div className="flex items-center gap-2">
@@ -133,10 +147,10 @@ export default function AssignTaskList({
                 disabled={loadingId === task.id}
                 value={task.assignedToId || ""}
                 onChange={(e) => handleAssign(task.id, e.target.value)}
-                className="border border-gray-300 rounded-md p-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white text-black"
+                className="border border-[#DDD4C2] rounded-md p-1.5 text-sm bg-white text-[#2B2620] focus:ring-2 focus:ring-[#F2A93B] focus:border-[#E8720C] outline-none transition-shadow"
               >
                 <option value="" disabled>
-                  Assign a Dev...
+                  Assign a dev...
                 </option>
                 {devs.map((dev) => (
                   <option key={dev.id} value={dev.id}>
@@ -145,7 +159,7 @@ export default function AssignTaskList({
                 ))}
               </select>
               {loadingId === task.id && (
-                <span className="text-xs text-gray-400">Saving...</span>
+                <span className="text-xs text-[#8A8073]">Saving...</span>
               )}
             </div>
           </div>

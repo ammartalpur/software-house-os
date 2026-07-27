@@ -20,6 +20,16 @@ interface Task {
   transferRequestedToId?: string | null;
 }
 
+// Shared priority palette, kept aligned with RoleTable / AssignTaskList elsewhere in the portal.
+const PRIORITY_STYLES: Record<string, string> = {
+  HIGH: "bg-[#F9E1DD] text-[#A13F2E]",
+  NORMAL: "bg-[#E4EEF3] text-[#3D6478]",
+  LOW: "bg-[#F0EBE0] text-[#8A8073]",
+};
+
+const inputClass =
+  "w-full border border-[#DDD4C2] rounded-md p-2.5 bg-white text-[#2B2620] placeholder:text-[#B0A797] focus:ring-2 focus:ring-[#F2A93B] focus:border-[#E8720C] outline-none transition-shadow";
+
 export default function DevTaskBoard({
   tasks,
   devId,
@@ -102,13 +112,13 @@ export default function DevTaskBoard({
 
     return (
       <div
-        className={`flex flex-col rounded-lg p-4 min-h-150 ${bgClass} border border-gray-200`}
+        className={`flex flex-col rounded-lg p-4 min-h-[600px] ${bgClass} border border-[#EAE3D6]`}
         onDragOver={handleDragOver}
         onDrop={(e) => handleDrop(e, tagId)}
       >
         <div className="flex justify-between items-center mb-4 px-1">
-          <h2 className="font-bold text-gray-700">{title}</h2>
-          <span className="bg-white text-gray-600 text-xs font-bold px-2 py-1 rounded-full shadow-sm">
+          <h2 className="font-bold text-[#4A4438]">{title}</h2>
+          <span className="bg-white text-[#6B6459] text-xs font-bold px-2 py-1 rounded-full shadow-sm">
             {columnTasks.length}
           </span>
         </div>
@@ -125,25 +135,25 @@ export default function DevTaskBoard({
                 onDragStart={(e) => handleDragStart(e, task.id)}
                 className={`bg-white p-4 rounded-md shadow-sm border cursor-grab active:cursor-grabbing hover:shadow-md transition-all ${
                   isBugged && tagId === "working on"
-                    ? "border-red-500 ring-1 ring-red-500"
-                    : "border-gray-200 hover:border-blue-400"
+                    ? "border-[#A13F2E] ring-1 ring-[#A13F2E]"
+                    : "border-[#EAE3D6] hover:border-[#F2A93B]"
                 }`}
               >
                 <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-semibold text-gray-900 leading-tight">
+                  <h3 className="font-semibold text-[#2B2620] leading-tight">
                     {task.title}
                   </h3>
                 </div>
-                <p className="text-xs text-gray-500 mb-4 line-clamp-2">
+                <p className="text-xs text-[#8A8073] mb-4 line-clamp-2">
                   {task.description}
                 </p>
 
                 {isBugged && tagId === "working on" && (
-                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
-                    <p className="text-xs font-bold text-red-800 mb-1">
-                      🚨 Tester Feedback:
+                  <div className="mb-4 p-3 bg-[#F9E1DD] border border-[#F0C6BE] rounded-md">
+                    <p className="text-xs font-bold text-[#8B3223] mb-1">
+                      Tester feedback:
                     </p>
-                    <p className="text-xs text-red-700 font-medium">
+                    <p className="text-xs text-[#A13F2E] font-medium">
                       {latestHistory.split("Bug Report: ")[1] ||
                         "Please check history for details."}
                     </p>
@@ -154,18 +164,14 @@ export default function DevTaskBoard({
                   <div className="flex gap-2">
                     <span
                       className={`font-bold px-2 py-1 rounded ${
-                        task.priority === "HIGH"
-                          ? "bg-red-100 text-red-700"
-                          : task.priority === "NORMAL"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-gray-100 text-gray-700"
+                        PRIORITY_STYLES[task.priority] ||
+                        "bg-[#F0EBE0] text-[#8A8073]"
                       }`}
                     >
                       {task.priority}
                     </span>
                     {task.deadline && (
-                      <span className="font-medium bg-red-50 text-red-600 px-2 py-1 rounded flex items-center gap-1 border border-red-100">
-                        ⏱{" "}
+                      <span className="font-medium bg-[#F9E1DD] text-[#A13F2E] px-2 py-1 rounded flex items-center gap-1 border border-[#F0C6BE]">
                         {new Date(task.deadline).toLocaleDateString(undefined, {
                           month: "short",
                           day: "numeric",
@@ -174,8 +180,8 @@ export default function DevTaskBoard({
                     )}
                   </div>
                   {task.transferRequestedToId ? (
-                    <div className="mt-3 text-xs font-bold text-amber-600 bg-amber-50 p-2 rounded border border-amber-200">
-                      ⏳ Transfer Pending Approval
+                    <div className="mt-3 text-xs font-bold text-[#8A5A00] bg-[#FCE9C9] p-2 rounded border border-[#F2D9A8]">
+                      Transfer pending approval
                     </div>
                   ) : (
                     <button
@@ -183,12 +189,12 @@ export default function DevTaskBoard({
                         setActiveTaskId(task.id);
                         setTransferModalOpen(true);
                       }}
-                      className="mt-3 text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1"
+                      className="mt-3 text-xs font-medium text-[#8A8073] hover:text-[#E8720C] flex items-center gap-1 transition-colors"
                     >
-                      ⇄ Request Transfer
+                      ⇄ Request transfer
                     </button>
                   )}
-                  <span className="font-mono text-gray-400">
+                  <span className="font-mono text-[#B0A797]">
                     {task.projectId.split("-")[0]}
                   </span>
                 </div>
@@ -226,10 +232,10 @@ export default function DevTaskBoard({
         {/* Render our custom task indicator dots */}
         <div className="absolute bottom-0 flex gap-1">
           {hasGiven && (
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+            <div className="w-1.5 h-1.5 rounded-full bg-[#8B6FA8]"></div>
           )}
           {hasDeadline && (
-            <div className="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+            <div className="w-1.5 h-1.5 rounded-full bg-[#A13F2E]"></div>
           )}
         </div>
       </button>
@@ -248,11 +254,11 @@ export default function DevTaskBoard({
 
   return (
     <>
-      {/* Global override to style the react-day-picker to match Tailwind Blue */}
+      {/* Global override to style the react-day-picker to match the portal's amber palette */}
       <style jsx global>{`
         .rdp {
-          --rdp-accent-color: #2563eb;
-          --rdp-background-color: #eff6ff;
+          --rdp-accent-color: #e8720c;
+          --rdp-background-color: #fbf3e4;
           margin: 0;
           width: 100%;
           display: flex;
@@ -262,32 +268,33 @@ export default function DevTaskBoard({
         .rdp-day_selected:focus-visible,
         .rdp-day_selected:hover {
           color: white;
-          background-color: #2563eb;
+          background-color: #e8720c;
         }
       `}</style>
 
       {loading && (
-        <div className="fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded shadow-lg z-50 animate-pulse text-sm">
+        <div className="fixed top-4 right-4 bg-gradient-to-br from-[#F2A93B] to-[#E8720C] text-[#2B2620] font-medium px-4 py-2 rounded shadow-lg z-50 animate-pulse text-sm">
           Syncing with server...
         </div>
       )}
 
       <div className="flex flex-col xl:flex-row gap-6">
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {renderColumn("Assigned to You", "assigned", "bg-gray-50")}
-          {renderColumn("Working On", "working on", "bg-blue-50")}
-          {renderColumn("Ready for Testing", "completed", "bg-green-50")}
+          {renderColumn("Assigned to You", "assigned", "bg-[#F3EEE3]")}
+          {renderColumn("Working On", "working on", "bg-[#F1EDF5]")}
+          {renderColumn("Ready for Testing", "completed", "bg-[#EEF2EA]")}
         </div>
 
         <div className="w-full xl:w-96 flex flex-col gap-6 shrink-0">
           {/* LIBRARY CALENDAR */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 overflow-hidden text-black">
-            <div className="flex gap-4 mb-2 justify-center text-xs text-gray-500 border-b border-gray-100 pb-2">
+          <div className="bg-white rounded-lg border border-[#EAE3D6] shadow-sm p-4 overflow-hidden text-[#2B2620]">
+            <div className="flex gap-4 mb-2 justify-center text-xs text-[#8A8073] border-b border-[#F0EBE0] pb-2">
               <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-blue-500"></div> Given
+                <div className="w-2 h-2 rounded-full bg-[#8B6FA8]"></div> Given
               </div>
               <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-red-500"></div> Deadline
+                <div className="w-2 h-2 rounded-full bg-[#A13F2E]"></div>{" "}
+                Deadline
               </div>
             </div>
 
@@ -301,8 +308,8 @@ export default function DevTaskBoard({
           </div>
 
           {/* DYNAMIC SELECTED DATE DETAILS */}
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-5 flex-1">
-            <h3 className="font-bold text-gray-900 mb-4 flex justify-between items-center border-b pb-2">
+          <div className="bg-white rounded-lg border border-[#EAE3D6] shadow-sm p-5 flex-1">
+            <h3 className="font-bold text-[#2B2620] mb-4 flex justify-between items-center border-b border-[#F0EBE0] pb-2">
               <span>
                 {selectedDate
                   ? format(selectedDate, "MMM do, yyyy")
@@ -310,7 +317,7 @@ export default function DevTaskBoard({
               </span>
               <button
                 onClick={() => setSelectedDate(undefined)}
-                className="text-xs text-blue-600 hover:underline"
+                className="text-xs text-[#E8720C] hover:underline"
               >
                 Clear
               </button>
@@ -326,19 +333,19 @@ export default function DevTaskBoard({
                   return (
                     <div
                       key={`agenda-${task.id}`}
-                      className={`p-3 rounded border ${isDueToday ? "bg-red-50 border-red-100" : "bg-blue-50 border-blue-100"}`}
+                      className={`p-3 rounded border ${isDueToday ? "bg-[#F9E1DD] border-[#F0C6BE]" : "bg-[#F1EDF5] border-[#E2D8EA]"}`}
                     >
                       <div className="flex justify-between mb-1">
-                        <p className="text-sm font-semibold text-gray-900 truncate">
+                        <p className="text-sm font-semibold text-[#2B2620] truncate">
                           {task.title}
                         </p>
                         <span
-                          className={`text-xs font-bold ${isDueToday ? "text-red-600" : "text-blue-600"}`}
+                          className={`text-xs font-bold ${isDueToday ? "text-[#A13F2E]" : "text-[#5B4A73]"}`}
                         >
                           {isDueToday ? "DUE TODAY" : "ASSIGNED"}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-500 capitalize line-clamp-1">
+                      <p className="text-xs text-[#8A8073] capitalize line-clamp-1">
                         Status: {task.tags[0]}
                       </p>
                     </div>
@@ -346,7 +353,7 @@ export default function DevTaskBoard({
                 })
               ) : selectedDate ? (
                 /* If a date is clicked but has NO tasks: */
-                <p className="text-sm text-gray-400 italic text-center py-8">
+                <p className="text-sm text-[#B0A797] italic text-center py-8">
                   No events on this day.
                 </p>
               ) : (
@@ -367,18 +374,18 @@ export default function DevTaskBoard({
                   .map((task) => (
                     <div
                       key={`agenda-${task.id}`}
-                      className="flex justify-between items-center p-3 bg-gray-50 rounded border border-gray-100"
+                      className="flex justify-between items-center p-3 bg-[#FBF8F1] rounded border border-[#F0EBE0]"
                     >
                       <div className="flex-1 min-w-0 pr-2">
-                        <p className="text-sm font-semibold text-gray-900 truncate">
+                        <p className="text-sm font-semibold text-[#2B2620] truncate">
                           {task.title}
                         </p>
-                        <p className="text-xs text-gray-500 capitalize">
+                        <p className="text-xs text-[#8A8073] capitalize">
                           {task.tags[0]}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-sm font-bold text-red-600">
+                        <p className="text-sm font-bold text-[#A13F2E]">
                           {new Date(task.deadline!).toLocaleDateString(
                             undefined,
                             { month: "short", day: "numeric" },
@@ -397,8 +404,8 @@ export default function DevTaskBoard({
       {completionModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-2">
-              Complete Task
+            <h3 className="text-xl font-bold text-[#2B2620] mb-2">
+              Complete task
             </h3>
             <textarea
               autoFocus
@@ -406,12 +413,12 @@ export default function DevTaskBoard({
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="e.g., Fixed the bug in the nav bar. PR #42."
-              className="w-full border border-gray-300 rounded-md p-3 focus:ring-2 focus:ring-green-500 outline-none mb-4 resize-none text-black mt-2"
+              className={`${inputClass} mb-4 mt-2 resize-none`}
             />
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setCompletionModalOpen(false)}
-                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+                className="px-4 py-2 text-[#6B6459] hover:bg-[#F3EEE3] rounded-md transition-colors"
               >
                 Cancel
               </button>
@@ -420,7 +427,7 @@ export default function DevTaskBoard({
                 onClick={() =>
                   activeTaskId && moveTask(activeTaskId, "completed", comment)
                 }
-                className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 transition-colors"
+                className="px-4 py-2 bg-[#4C5C43] text-white rounded-md hover:bg-[#3F4C38] disabled:opacity-50 transition-colors"
               >
                 Submit
               </button>
@@ -433,20 +440,20 @@ export default function DevTaskBoard({
       {transferModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-2">
-              Request Task Transfer
+            <h3 className="text-xl font-bold text-[#2B2620] mb-2">
+              Request task transfer
             </h3>
-            <p className="text-sm text-gray-500 mb-4">
-              Select a developer to hand this task off to. A Team Lead must
+            <p className="text-sm text-[#8A8073] mb-4">
+              Select a developer to hand this task off to. A team lead must
               approve this.
             </p>
 
             <select
               value={transferTargetId}
               onChange={(e) => setTransferTargetId(e.target.value)}
-              className="w-full border border-gray-300 rounded-md p-2 mb-3 text-black"
+              className={`${inputClass} mb-3`}
             >
-              <option value="">Select Developer...</option>
+              <option value="">Select developer...</option>
               {otherDevs.map((dev) => (
                 <option key={dev.id} value={dev.id}>
                   {dev.name}
@@ -459,7 +466,7 @@ export default function DevTaskBoard({
               value={transferReason}
               onChange={(e) => setTransferReason(e.target.value)}
               placeholder="Reason for transfer (e.g., Blocked on UI, better suited for backend dev...)"
-              className="w-full border border-gray-300 rounded-md p-3 text-black mb-4"
+              className={`${inputClass} mb-4`}
             />
 
             <div className="flex justify-end gap-3">
@@ -469,7 +476,7 @@ export default function DevTaskBoard({
                   setTransferReason("");
                   setTransferTargetId("");
                 }}
-                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md"
+                className="px-4 py-2 text-[#6B6459] hover:bg-[#F3EEE3] rounded-md transition-colors"
               >
                 Cancel
               </button>
@@ -488,9 +495,9 @@ export default function DevTaskBoard({
                   setLoading(false);
                   setTransferModalOpen(false);
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 bg-gradient-to-br from-[#F2A93B] to-[#E8720C] text-[#2B2620] font-semibold rounded-md hover:brightness-105 disabled:opacity-50 transition-all"
               >
-                Submit Request
+                Submit request
               </button>
             </div>
           </div>

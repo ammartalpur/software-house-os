@@ -18,6 +18,10 @@ interface TaskFormProps {
   projects?: { id: string; name: string }[]; // The new Projects array
 }
 
+const inputClass =
+  "w-full border border-[#DDD4C2] rounded p-2 bg-white text-[#2B2620] focus:ring-2 focus:ring-[#F2A93B] focus:border-[#E8720C] outline-none transition-shadow";
+const labelClass = "block text-sm font-medium text-[#6B6459] mb-1";
+
 export default function TaskForm({
   currentUserId,
   currentUserRole,
@@ -43,8 +47,8 @@ export default function TaskForm({
     const teamLeadId = isTeamLead ? currentUserId : teamLeadInput;
 
     // If we are a team lead AND we actually selected a dev, use the ID. Otherwise, null.
-  const assignedToId =
-    isTeamLead && assignedToInput !== "" ? assignedToInput : undefined;
+    const assignedToId =
+      isTeamLead && assignedToInput !== "" ? assignedToInput : undefined;
 
     const result = await createTask({
       title: formData.get("title") as string,
@@ -71,145 +75,108 @@ export default function TaskForm({
     setLoading(false);
   };
 
- return (
-   <form
-     onSubmit={handleSubmit}
-     className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-2xl"
-   >
-     <h2 className="text-xl font-semibold mb-6 text-black">Create New Task</h2>
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white p-6 rounded-lg border border-[#EAE3D6] shadow-[0_8px_24px_-12px_rgba(43,38,32,0.12)] max-w-2xl"
+    >
+      <h2 className="text-lg font-bold mb-6 text-[#2B2620] font-[family-name:var(--font-display)]">
+        Create New Task
+      </h2>
 
-     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-       <div>
-         <label className="block text-sm font-medium text-gray-700 mb-1">
-           Task Title
-         </label>
-         <input
-           required
-           name="title"
-           type="text"
-           className="w-full border border-gray-300 rounded p-2 focus:ring-blue-500 outline-none text-black"
-         />
-       </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label className={labelClass}>Task Title</label>
+          <input required name="title" type="text" className={inputClass} />
+        </div>
 
-       {/* NEW: The Dropdown for Projects instead of a text input */}
-       <div>
-         <label className="block text-sm font-medium text-gray-700 mb-1">
-           Select Project
-         </label>
-         <select
-           required
-           name="projectId"
-           className="w-full border border-gray-300 rounded p-2 bg-white focus:ring-blue-500 outline-none text-black"
-         >
-           <option value="">Choose a project...</option>
-           {projects.map((project) => (
-             <option key={project.id} value={project.id}>
-               {project.name}
-             </option>
-           ))}
-         </select>
-       </div>
-     </div>
+        {/* NEW: The Dropdown for Projects instead of a text input */}
+        <div>
+          <label className={labelClass}>Select Project</label>
+          <select required name="projectId" className={inputClass}>
+            <option value="">Choose a project...</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
 
-     <div className="mb-4">
-       <label className="block text-sm font-medium text-gray-700 mb-1">
-         Description
-       </label>
-       <textarea
-         required
-         name="description"
-         rows={4}
-         className="w-full border border-gray-300 rounded p-2 focus:ring-blue-500 outline-none text-black"
-       ></textarea>
-     </div>
+      <div className="mb-4">
+        <label className={labelClass}>Description</label>
+        <textarea
+          required
+          name="description"
+          rows={4}
+          className={inputClass}
+        ></textarea>
+      </div>
 
-     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-       {/* Dynamic Assignment Dropdown based on Role */}
-       {!isTeamLead ? (
-         <div>
-           <label className="block text-sm font-medium text-gray-700 mb-1">
-             Assign Team Lead
-           </label>
-           <select
-             required
-             name="teamLeadId"
-             className="w-full border border-gray-300 rounded p-2 bg-white focus:ring-blue-500 outline-none text-black"
-           >
-             <option value="">Select Lead...</option>
-             {teamLeads.map((lead) => (
-               <option key={lead.id} value={lead.id}>
-                 {lead.name || "Unknown"}
-               </option>
-             ))}
-           </select>
-         </div>
-       ) : (
-         <div>
-           <label className="block text-sm font-medium text-gray-700 mb-1">
-             Assign Developer
-           </label>
-           <select
-             required
-             name="assignedToId"
-             className="w-full border border-gray-300 rounded p-2 bg-white focus:ring-blue-500 outline-none text-black"
-           >
-             <option value="">Select Dev...</option>
-             {devs.map((dev) => (
-               <option key={dev.id} value={dev.id}>
-                 {dev.name || "Unknown"}
-               </option>
-             ))}
-           </select>
-         </div>
-       )}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        {/* Dynamic Assignment Dropdown based on Role */}
+        {!isTeamLead ? (
+          <div>
+            <label className={labelClass}>Assign Team Lead</label>
+            <select required name="teamLeadId" className={inputClass}>
+              <option value="">Select Lead...</option>
+              {teamLeads.map((lead) => (
+                <option key={lead.id} value={lead.id}>
+                  {lead.name || "Unknown"}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div>
+            <label className={labelClass}>Assign Developer</label>
+            <select required name="assignedToId" className={inputClass}>
+              <option value="">Select Dev...</option>
+              {devs.map((dev) => (
+                <option key={dev.id} value={dev.id}>
+                  {dev.name || "Unknown"}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-       <div>
-         <label className="block text-sm font-medium text-gray-700 mb-1">
-           Priority
-         </label>
-         <select
-           name="priority"
-           defaultValue="NORMAL"
-           className="w-full border border-gray-300 rounded p-2 bg-white focus:ring-blue-500 outline-none text-black"
-         >
-           <option value="LOW">Low</option>
-           <option value="NORMAL">Normal</option>
-           <option value="HIGH">High</option>
-         </select>
-       </div>
+        <div>
+          <label className={labelClass}>Priority</label>
+          <select name="priority" defaultValue="NORMAL" className={inputClass}>
+            <option value="LOW">Low</option>
+            <option value="NORMAL">Normal</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
 
-       <div>
-         <label className="block text-sm font-medium text-gray-700 mb-1">
-           Deadline
-         </label>
-         <input
-           name="deadline"
-           type="date"
-           className="w-full border border-gray-300 rounded p-2 focus:ring-blue-500 outline-none text-black"
-         />
-       </div>
-     </div>
+        <div>
+          <label className={labelClass}>Deadline</label>
+          <input name="deadline" type="date" className={inputClass} />
+        </div>
+      </div>
 
-     <div className="flex gap-4 pt-2">
-       {!isTeamLead && (
-         <Link
-           href="/pm"
-           className="w-1/3 flex items-center justify-center bg-gray-100 text-gray-700 py-2 rounded font-medium hover:bg-gray-200 transition-colors"
-         >
-           Go To PM Dashboard
-         </Link>
-       )}
+      <div className="flex gap-4 pt-2">
+        {!isTeamLead && (
+          <Link
+            href="/pm"
+            className="w-1/3 flex items-center justify-center bg-[#F3EEE3] text-[#6B6459] py-2 rounded font-medium hover:bg-[#EAE3D6] transition-colors"
+          >
+            Go to PM dashboard
+          </Link>
+        )}
 
-       <button
-         disabled={loading}
-         type="submit"
-         className={`${
-           !isTeamLead ? "w-2/3" : "w-full"
-         } bg-blue-600 text-white py-2 rounded font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors`}
-       >
-         {loading ? "Creating..." : "Create Task"}
-       </button>
-     </div>
-   </form>
- );
+        <button
+          disabled={loading}
+          type="submit"
+          className={`${
+            !isTeamLead ? "w-2/3" : "w-full"
+          } bg-gradient-to-br from-[#F2A93B] to-[#E8720C] text-[#2B2620] py-2 rounded font-semibold hover:brightness-105 disabled:opacity-50 transition-all`}
+        >
+          {loading ? "Creating..." : "Create task"}
+        </button>
+      </div>
+    </form>
+  );
 }

@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { createProject } from "@/app/actions/project.actions";
 
+const inputClass =
+  "w-full border border-[#DDD4C2] rounded p-2 bg-white text-[#2B2620] placeholder:text-[#B0A797] focus:ring-2 focus:ring-[#F2A93B] focus:border-[#E8720C] outline-none transition-shadow";
+const labelClass = "block text-sm font-medium text-[#6B6459] mb-1";
+
 export default function ProjectForm({
   currentUserId,
 }: {
@@ -35,43 +39,39 @@ export default function ProjectForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-xl"
+      className="bg-white p-6 rounded-lg border border-[#EAE3D6] shadow-[0_8px_24px_-12px_rgba(43,38,32,0.1)] max-w-xl"
     >
-      <h2 className="text-xl font-semibold mb-4 text-black">
+      <h2 className="text-lg font-bold mb-4 text-[#2B2620] font-[family-name:var(--font-display)]">
         Create New Project
       </h2>
 
       <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Project Name
-        </label>
+        <label className={labelClass}>Project name</label>
         <input
           required
           name="name"
           type="text"
           placeholder="e.g., Nexus Redesign"
-          className="w-full border border-gray-300 rounded p-2 focus:ring-blue-500 outline-none text-black"
+          className={inputClass}
         />
       </div>
 
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Description (Optional)
-        </label>
+        <label className={labelClass}>Description (optional)</label>
         <textarea
           name="description"
           rows={3}
           placeholder="High-level goals for this project..."
-          className="w-full border border-gray-300 rounded p-2 focus:ring-blue-500 outline-none text-black"
+          className={inputClass}
         ></textarea>
       </div>
 
       <button
         disabled={loading}
         type="submit"
-        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 transition-colors"
+        className="w-full bg-gradient-to-br from-[#F2A93B] to-[#E8720C] text-[#2B2620] font-semibold py-2 rounded hover:brightness-105 disabled:opacity-50 transition-all"
       >
-        {loading ? "Creating..." : "Initialize Project"}
+        {loading ? "Creating..." : "Initialize project"}
       </button>
     </form>
   );
