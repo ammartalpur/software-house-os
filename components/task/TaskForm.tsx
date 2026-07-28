@@ -36,7 +36,9 @@ export default function TaskForm({
     e.preventDefault();
     setLoading(true);
 
-    const formData = new FormData(e.currentTarget);
+    // 1. Capture the form reference BEFORE the await
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const deadlineValue = formData.get("deadline") as string;
 
     // Safely extract IDs and convert empty strings to null
@@ -67,13 +69,15 @@ export default function TaskForm({
           ? "Task created and assigned!"
           : "Task created and sent to Team Lead!",
       );
-      e.currentTarget.reset();
+      // 2. Use the captured reference here instead of e.currentTarget
+      form.reset();
     } else {
       alert("Error creating task.");
     }
 
     setLoading(false);
-  };
+};
+  
 
   return (
     <form

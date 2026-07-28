@@ -130,6 +130,10 @@ export default async function RootHomePage() {
     redirect("/tester/board");
   }
 
+    if (dbUser.role === "LEAD_GEN") {
+      redirect("/sales");
+    }
+
   // 4. If the user passes all blocks, they are an ADMIN. Render the Central Control Hub.
   return (
     <div

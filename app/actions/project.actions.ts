@@ -61,3 +61,19 @@ export async function deleteProject(projectId: string) {
     return { success: false, error: "Failed to delete project." };
   }
 }
+
+
+export async function approveProject(projectId: string) {
+  try {
+    await prisma.project.update({
+      where: { id: projectId },
+      data: { status: "ACTIVE" },
+    });
+
+    revalidatePath("/pm");
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to approve project:", error);
+    return { success: false, error: "Failed to approve project." };
+  }
+}
